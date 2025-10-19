@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brand OnePage | 品牌行銷一頁式企劃</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0D1117;
+            --bg-medium: #161B22;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --accent-blue: #388BFD;
+            --accent-blue-hover: #58A6FF;
+            --glow-color: rgba(56, 139, 253, 0.5);
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: var(--bg-dark);
+            color: #E6EDF3;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        @media (min-width: 768px) {
+            body {
+                padding: 2rem;
+                display: grid;
+                place-items: center;
+                min-height: 100vh;
+            }
+        }
+
+        #app-container {
+            background-image: radial-gradient(circle at top, rgba(56, 139, 253, 0.1), transparent 40%);
+            background-color: var(--bg-medium);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5), 0 0 15px var(--glow-color);
+            position: relative; /* For loading overlay */
+        }
+
+        .screen { display: none; }
+        .screen.active { display: flex; animation: fadeIn 0.6s ease-in-out; }
+
+        .btn-primary {
+            background: var(--accent-blue);
+            color: white;
+            font-weight: 600;
+            transition: all 0.2s ease-out;
+            border-radius: 0.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 20px rgba(56, 139, 253, 0.3);
+        }
+        .btn-primary:hover {
+            background: var(--accent-blue-hover);
+            transform: translateY(-3px);
+            box-shadow: 0 0 30px rgba(88, 166, 255, 0.5);
+        }
+        .btn-primary:active {
+            transform: translateY(0px);
+        }
+        
+        .mode-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .mode-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 0, rgba(88, 166, 255, 0.15), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .mode-card.selected, .mode-card:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .mode-card.selected:before, .mode-card:hover:before {
+            opacity: 1;
+        }
+        
+        textarea, input[type="text"], .suggestion-btn, .toggle-btn, .lang-btn {
+            background: rgba(13, 17, 23, 0.7);
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+        textarea:focus, input[type="text"]:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 10px var(--glow-color);
+            outline: none;
+        }
+        .suggestion-btn:hover, .toggle-btn:hover, .lang-btn:hover {
+             background: rgba(56, 139, 253, 0.2);
+             border-color: var(--accent-blue);
+             color: var(--accent-blue-hover);
+        }
+        .toggle-btn.active, .lang-btn.active {
+            background: var(--accent-blue);
+            color: white;
+            border-color: var(--accent-blue);
+        }
+
+
+        #report-preview {
+            background: #FFFFFF;
+            color: #111827;
+            white-space: pre-wrap;
+        }
+
+        /* Styles for the offscreen PDF rendering */
+        .pdf-render-target {
+            position: absolute;
+            left: -9999px;
+            top: -9999px;
+            background: white;
+            color: black;
+            font-family: 'Noto Sans TC', sans-serif;
+            width: 210mm; /* A4 width */
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+    <div id="app-container" class="w-full max-w-md mx-auto shadow-2xl flex flex-col md:max-w-2xl lg:max-w-4xl min-h-screen md:min-h-0 md:rounded-2xl md:overflow-hidden">
+
+        <!-- Screen 1: Welcome Page -->
+        <div id="welcome-screen" class="screen active w-full h-full flex-col p-6 md:p-8 flex-1 justify-center">
+            <header class="text-center mb-10">
+                <div class="inline-block bg-gray-800 p-3 rounded-xl mb-4 border border-gray-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-blue-400"><path d="M12 3L2 9L12 15L22 9L12 3Z"></path><path d="M2 9V15L12 21L22 15V9"></path></svg>
+                </div>
+                <h1 class="text-4xl md:text-5xl font-black text-white tracking-tight leading-tight">Brand OnePage</h1>
+                <p class="text-gray-400 text-base md:text-lg mt-3 max-w-lg mx-auto">AI 驅動的行銷策略畫布，<br>將您的靈感，轉化為一份專業企劃。</p>
+            </header>
+
+            <div class="w-full max-w-sm mx-auto mb-8 space-y-4">
+                <div>
+                    <label for="brand-name-input" class="block text-sm font-medium text-gray-300 mb-2">品牌名稱</label>
+                    <input type="text" id="brand-name-input" class="w-full rounded-lg py-2.5 px-4 text-white placeholder-gray-500" placeholder="請輸入您的品牌或公司名稱">
+                </div>
+                <div>
+                    <label for="project-theme-input" class="block text-sm font-medium text-gray-300 mb-2">企劃主題</label>
+                    <input type="text" id="project-theme-input" class="w-full rounded-lg py-2.5 px-4 text-white placeholder-gray-500" placeholder="這次的行銷活動想做什麼？">
+                </div>
+            </div>
+
+            <div class="w-full max-w-sm mx-auto">
+                <div class="space-y-4">
+                    <div id="quick-mode" class="mode-card p-4 rounded-xl cursor-pointer" onclick="selectMode('quick-mode')">
+                        <div class="flex items-center gap-4">
+                            <div class="bg-blue-500/10 p-2 rounded-lg"><svg class="w-6 h-6 text-blue-400" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></div>
+                            <div><h3 class="font-semibold text-white">⚡ 快速模式</h3><p class="text-xs text-gray-400">已有明確想法，直接填寫產出。</p></div>
+                        </div>
+                    </div>
+                    <div id="consultant-mode" class="mode-card p-4 rounded-xl cursor-pointer selected" onclick="selectMode('consultant-mode')">
+                        <div class="flex items-center gap-4">
+                            <div class="bg-blue-500/10 p-2 rounded-lg"><svg class="w-6 h-6 text-blue-400" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0-9-9c0 1.488.36 2.891 1 4.127"/><path d="M15.222 10.624a3.188 3.188 0 1 0-4.444 0"/><path d="M12 12v-2"/><path d="M12 21v-2"/><path d="m4.929 4.929 1.414 1.414"/><path d="m17.657 17.657 1.414 1.414"/><path d="m2 12 h2"/><path d="M20 12h2"/><path d="m4.929 19.071 1.414-1.414"/><path d="m17.657 6.343 1.414-1.414"/></svg></div>
+                            <div><h3 class="font-semibold text-white">🤖 顧問模式</h3><p class="text-xs text-gray-400">AI 協作引導，深度腦力激盪。</p></div>
+                        </div>
+                    </div>
+                    <div id="learning-mode" class="mode-card p-4 rounded-xl cursor-pointer" onclick="selectMode('learning-mode')">
+                        <div class="flex items-center gap-4">
+                            <div class="bg-blue-500/10 p-2 rounded-lg"><svg class="w-6 h-6 text-blue-400" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v15H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                            <div><h3 class="font-semibold text-white">📖 學習模式</h3><p class="text-xs text-gray-400">經典案例解析，從實戰中學習。</p></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8">
+                     <button onclick="startPlanning()" class="btn-primary w-full py-3.5 rounded-lg text-lg tracking-wider flex items-center justify-center gap-3">
+                        <span>選好了，開始企劃</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                     </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen 2: AI Input Page -->
+        <div id="input-screen" class="screen w-full h-full flex-col p-6 md:p-8 flex-1">
+            <header class="flex items-center justify-between mb-6">
+                <button onclick="navigateTo('welcome-screen')" class="text-gray-400 hover:text-white"><svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+                <div class="text-center">
+                    <p class="font-semibold text-white">企劃進度</p>
+                    <p id="progress-text" class="text-xs text-blue-400 font-bold">1 / 8</p>
+                </div>
+                <button class="bg-gray-800 hover:bg-gray-700 text-xs font-bold py-1.5 px-3 rounded-full transition-colors border border-gray-600">儲存進度</button>
+            </header>
+
+            <main class="flex-1 lg:grid lg:grid-cols-2 lg:gap-12 lg:items-start">
+                <div id="question-container">
+                    <p class="text-sm font-bold text-blue-400 mb-1">STEP 1/8</p>
+                    <h1 class="text-3xl lg:text-4xl font-bold text-white mb-2"></h1>
+                    <p class="text-gray-400 text-sm lg:text-base mb-4"></p>
+                    
+                    <div id="question-rationale" class="mb-8 p-4 bg-gray-800/50 border-l-4 border-blue-400 rounded-r-lg">
+                        <h5 class="font-semibold text-blue-300 text-sm mb-1">為什麼這很重要？ (全局觀)</h5>
+                        <p class="text-gray-400 text-xs"></p>
+                    </div>
+
+                    <div class="relative mb-6">
+                        <textarea id="main-input" rows="4" class="w-full rounded-xl py-3 px-4 text-white placeholder-gray-500 resize-none"></textarea>
+                    </div>
+
+                    <div id="suggestions-section" class="mb-8">
+                         <p class="text-sm text-gray-500 mb-3 text-center">- 或許您想從這裡開始 -</p>
+                         <div id="suggestions-container" class="grid grid-cols-2 gap-3">
+                            <!-- Suggestion buttons will be dynamically inserted here -->
+                         </div>
+                    </div>
+                </div>
+                
+                <div class="lg:mt-8">
+                    <div id="consultant-tip" class="bg-black/20 p-4 rounded-xl flex items-start gap-3 border border-gray-700">
+                        <img src="https://placehold.co/40x40/161B22/58A6FF?text=T" class="rounded-full flex-shrink-0" alt="小Tony顧問頭像">
+                        <div>
+                            <h4 class="font-bold text-blue-300 text-sm">小Tony顧問</h4>
+                            <p id="consultant-tip-text" class="text-xs text-gray-300 mt-1"></p>
+                        </div>
+                    </div>
+
+                    <div id="learning-case-study" class="mt-4 bg-black/20 p-4 rounded-xl flex items-start gap-3 border border-yellow-400/50 hidden">
+                        <div class="text-yellow-400 flex-shrink-0 pt-1"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v15H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                        <div>
+                            <h4 class="font-bold text-yellow-300 text-sm">經典案例解析</h4>
+                            <p id="case-study-title" class="text-sm font-semibold text-white mt-2"></p>
+                            <p id="case-study-content" class="text-xs text-gray-300 mt-1"></p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+            
+            <footer class="mt-6 lg:grid lg:grid-cols-2 lg:gap-12">
+                 <div class="lg:col-start-1">
+                    <button id="footer-button" class="btn-primary w-full py-3 rounded-lg text-lg">下一步</button>
+                 </div>
+            </footer>
+        </div>
+
+        <!-- Screen 3: Visualization & Export -->
+        <div id="export-screen" class="screen w-full h-full flex-col p-6 md:p-8 flex-1">
+             <header class="flex items-center justify-between mb-6">
+                <button onclick="navigateTo('input-screen')" class="text-gray-400 hover:text-white"><svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+                <h1 class="text-xl font-bold text-white">預覽與輸出</h1>
+                <div class="w-6"></div>
+            </header>
+
+            <main class="flex-1 lg:grid lg:grid-cols-2 lg:gap-12">
+                <div class="flex flex-col">
+                    <div id="control-panel" class="space-y-6">
+                        
+                        <div id="ai-expand-section">
+                             <p class="text-sm font-semibold text-gray-300 mb-2">智慧擴寫</p>
+                             <button onclick="generateFullPlan()" class="w-full btn-primary py-3 rounded-lg text-base flex items-center justify-center gap-2">
+                                <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11.3 2.24a.75.75 0 01.04 1.06l-6.25 6.25a.75.75 0 000 1.06l6.25 6.25a.75.75 0 11-1.06 1.06l-6.25-6.25a2.25 2.25 0 010-3.18l6.25-6.25a.75.75 0 011.02-.04zm4.72 1.06a.75.75 0 10-1.06-1.06l-6.25 6.25a2.25 2.25 0 000 3.18l6.25 6.25a.75.75 0 101.06-1.06l-6.25-6.25a.75.75 0 010-1.06l6.25-6.25z" clip-rule="evenodd" /></svg>
+                                AI 擴寫成完整企劃書
+                            </button>
+                        </div>
+
+                        <div id="download-section" class="space-y-6">
+                            <div>
+                                <p class="text-sm font-semibold text-gray-300 mb-2">一頁式畫布 (Canvas)</p>
+                                 <button onclick="downloadPDF('canvas')" class="w-full suggestion-btn p-3 rounded-lg flex items-center justify-center gap-3 text-sm font-medium">
+                                    <svg class="w-5 h-5 text-red-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-.55 0-1 .45-1 1v10.59l-2.71-2.71c-.39-.39-1.02-.39-1.41 0s-.39 1.02 0 1.41l4.41 4.41c.2.2.45.29.71.29s.51-.1.71-.29l4.41-4.41c.39-.39.39-1.02 0-1.41s-1.02-.39-1.41 0L13 13.59V3c0-.55-.45-1-1-1zm6 17H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z"/></svg>
+                                    下載 PDF
+                                </button>
+                            </div>
+                            <div id="full-plan-downloads" class="hidden">
+                                <p class="text-sm font-semibold text-gray-300 mb-2">完整企劃書 (Full Plan)</p>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <button onclick="downloadPDF('full-plan')" class="w-full suggestion-btn p-3 rounded-lg flex items-center justify-center gap-3 text-sm font-medium">
+                                        <svg class="w-5 h-5 text-red-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-.55 0-1 .45-1 1v10.59l-2.71-2.71c-.39-.39-1.02-.39-1.41 0s-.39 1.02 0 1.41l4.41 4.41c.2.2.45.29.71.29s.51-.1.71-.29l4.41-4.41c.39-.39.39-1.02 0-1.41s-1.02-.39-1.41 0L13 13.59V3c0-.55-.45-1-1-1zm6 17H6c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1z"/></svg>
+                                        下載 PDF
+                                    </button>
+                                    <button onclick="downloadTXT()" class="w-full suggestion-btn p-3 rounded-lg flex items-center justify-center gap-3 text-sm font-medium">
+                                        <svg class="w-5 h-5 text-green-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M7 2a2 2 0 00-2 2v12a2 2 0 002 2h6a2 2 0 002-2V4a2 2 0 00-2-2H7zM3 5a1 1 0 011-1h1v10H4a1 1 0 01-1-1V5zM16 5a1 1 0 00-1-1h-1v10h1a1 1 0 001-1V5z" /></svg>
+                                        下載 TXT
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col mt-6 lg:mt-0">
+                    <div id="preview-toggles" class="mb-3 flex justify-center">
+                        <div class="p-1 bg-black/20 rounded-lg flex gap-1">
+                            <button id="toggle-canvas" onclick="switchPreview('canvas')" class="toggle-btn text-xs font-semibold py-1.5 px-4 rounded-md">一頁式畫布</button>
+                            <button id="toggle-full-plan" onclick="switchPreview('full-plan')" class="toggle-btn text-xs font-semibold py-1.5 px-4 rounded-md">完整企劃書</button>
+                        </div>
+                    </div>
+                    <div id="report-preview-container" class="bg-black/30 h-96 flex-1 rounded-xl lg:h-auto border border-gray-800 p-2 overflow-y-auto">
+                         <div id="report-preview" class="p-6 rounded-lg">
+                            <!-- Live preview content will be injected here -->
+                         </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- AI Loading Overlay -->
+        <div id="loading-overlay" class="absolute inset-0 bg-black/80 backdrop-blur-sm flex-col items-center justify-center text-white z-50 hidden">
+            <svg class="animate-spin h-8 w-8 text-white mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+            <p id="loading-text-major" class="font-semibold text-lg">小Tony顧問思考中...</p>
+            <p id="loading-text-minor" class="text-sm text-gray-400 mt-1">正在根據您的目標與主題，生成企劃草案</p>
+        </div>
+
+        <footer class="text-center p-4 text-xs text-gray-600 bg-black/20">
+            <p><strong>創作者:</strong> TONY YANG 楊文澤老師</p>
+            <p class="mt-1"><strong>版權聲明:</strong> 本「Brand OnePage」應用程式之概念、框架與智慧財產權，均由創作者擁有。未經授權，不得複製或進行任何商業用途。</p>
+            <p class="mt-1"><strong>溫馨提醒:</strong> AI 生成之內容僅供策略發想與參考，使用者應自行判斷與調整以符合實際商業需求。</p>
+        </footer>
+    </div>
+    
+    <!-- PDF Export Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        
+        const screens = document.querySelectorAll('.screen');
+        const modeCards = document.querySelectorAll('.mode-card');
+        const infoPanel = document.getElementById('info-panel');
+        const progressText = document.getElementById('progress-text');
+        const mainInput = document.getElementById('main-input');
+        const suggestionsContainer = document.getElementById('suggestions-container');
+        const reportPreview = document.getElementById('report-preview');
+        const consultantTip = document.getElementById('consultant-tip');
+        const consultantTipText = document.getElementById('consultant-tip-text');
+        const suggestionsSection = document.getElementById('suggestions-section');
+        const loadingOverlay = document.getElementById('loading-overlay');
+        const footerButton = document.getElementById('footer-button');
+        const learningCaseStudy = document.getElementById('learning-case-study');
+        const caseStudyTitle = document.getElementById('case-study-title');
+        const caseStudyContent = document.getElementById('case-study-content');
+        const questionRationale = document.getElementById('question-rationale');
+        const loadingTextMajor = document.getElementById('loading-text-major');
+        const loadingTextMinor = document.getElementById('loading-text-minor');
+
+        const appState = {
+            currentStep: 0,
+            selectedMode: 'consultant-mode',
+            answers: {},
+        };
+
+        let fullPlanTextContent = '';
+        const footerText = `
+---
+
+**創作者: TONY YANG 楊文澤老師**
+**版權聲明及溫馨提醒: AI生成**
+`;
+
+        const questions = [
+            { 
+                key: 'Why', 
+                title: '這次行銷，我們最想撬動的「商業槓桿」是什麼？', 
+                subtitle: '請定義一個清晰、可執行的「核心商業目標」。', 
+                rationale: '目標是策略的起點，如同航海的羅盤。一個清晰的目標能確保所有創意與資源都朝著同一個方向前進，避免團隊在執行過程中迷航。',
+                tip: '一個好的目標，通常包含「動詞 + 量化指標 + 時間」。例如：在三個月內，將品牌官網轉換率提升15%。'
+            },
+            { 
+                key: 'How', 
+                title: '我們要用什麼「故事」來打動人心？', 
+                subtitle: '請發想一個有記憶點、能貫穿全場的行銷主軸 (Big Idea)。',
+                rationale: '好的主題是品牌的靈魂，是與顧客溝通的情感橋樑。它能將複雜的產品特性，轉化為一個簡單、動人、且易於傳播的故事，在顧客心中留下深刻烙印。',
+                tip: '好的主題像一句響亮的口號或一個動人的故事，能讓品牌在顧客心中留下深刻印象。例如：Just Do It。'
+            },
+            { 
+                key: 'Who', 
+                title: '我們這場戲，是演給「誰」看的？', 
+                subtitle: '請描繪出目標顧客的清晰樣貌 (Persona)，越立體越好。',
+                rationale: '行銷不是對著空氣說話。深度理解您的目標客群，才能用他們的語言、在他們關心的場景，說出能打動他們內心的話。精準的TA定義是所有成功行銷的基礎。',
+                tip: '除了年齡、性別，試著描述他們的「痛點」與「渴望」。他們晚上睡不著，是因為煩惱什麼？'
+            },
+            { 
+                key: 'What', 
+                title: '我們站在什麼樣的「戰場」上？', 
+                subtitle: '請進行一次360度的盤點：知己、知彼、知環境。',
+                rationale: '孫子兵法云：知己知彼，百戰不殆。在投入資源前，全面盤點內外部的優劣勢與機會威脅，能幫助您找到最有利的攻擊點，並避開不必要的風險。',
+                tip: 'SWOT是經典框架，但別忘了加上「市場趨勢」。風是往哪個方向吹的？'
+            },
+            { 
+                key: 'Where',
+                title: '我們的「目標顧客」，平常都出現在哪裡？',
+                subtitle: '請佈局線上與線下的顧客接觸點 (Touchpoints)。',
+                rationale: '再好的內容，若無法觸及目標對象，也是徒勞。策略性地選擇顧客接觸點，意味著將您的訊息精準地投放到顧客最常出現的地方，讓每一分預算都花在刀口上。',
+                tip: '不用多，但要精準。與其天女散花，不如在他們最常出沒的「水池」裡釣魚。'
+            },
+            { 
+                key: 'When', 
+                title: '這場戰役的「時間表」是什麼？', 
+                subtitle: '請畫出清晰的專案甘特圖 (Gantt Chart)，標示出關鍵里程碑。',
+                rationale: '好的時程規劃是專案成功執行的藍圖。它不僅定義了「做什麼」，更重要的是定義了「何時完成」與「誰來負責」，確保團隊步伐一致，按時交付成果。',
+                tip: '除了「做什麼」，更要標示出每個任務的「負責人」與「預期產出」，才能有效追蹤。'
+            },
+            { 
+                key: 'Budget', 
+                title: '我們要如何聰明地「分配資源」？', 
+                subtitle: '請將有限的預算，投資在最能產生回報的項目上。',
+                rationale: '預算不僅是數字，更是策略的體現。合理的預算分配，是將有限的資源，集中投入到最能產生槓桿效益的關鍵項目上，實現最大化的投資回報。',
+                tip: '80/20法則在此適用。找出那20%能帶來80%效益的關鍵投資，並大膽投入。'
+            },
+            { 
+                key: 'KPI', 
+                title: '我們如何定義這場戰役的「勝利」？', 
+                subtitle: '請設定具體、可衡量、可達成、相關且有時限 (S.M.A.R.T.) 的成效指標。',
+                rationale: '沒有衡量的目標，只是願望。明確的KPI是衡量成功的唯一標準，也是團隊持續優化、迭代策略的數據基礎。它告訴我們，這場仗打得是贏是輸。',
+                tip: 'KPI不只是數字，更是團隊的「北極星」。試著將KPI分為「品牌面」、「互動面」與「營運面」來思考。'
+            }
+        ];
+
+        const suggestions = {
+            Why: ['建立市場灘頭堡 (提升知名度)', '驅動營收成長 (增加轉換率)', '深化顧客關係 (強化會員互動)', '累積品牌資產 (收集潛在名單)'],
+            How: ['定義一個核心口號 (Slogan)', '規劃一個情感故事線', '設計一個病毒式話題', '創造一個獨特的品牌體驗'],
+            Who: ['描繪核心客群 (70%精力)', '描繪潛力客群 (30%精力)', '定義他們的使用場景', '分析他們的決策動機'],
+            What: ['分析自身優勢 (Strengths)', '剖析自身劣勢 (Weaknesses)', '發掘市場機會 (Opportunities)', '評估外部威脅 (Threats)'],
+            When: ['定義專案啟動期任務', '規劃行銷執行期任務', '安排成效追蹤期任務', '標示關鍵里程碑 (Milestone)'],
+            Budget: ['規劃數位廣告預算', '分配內容創作/KOL預算', '編列線下活動/公關預算', '預留彈性備用金 (10%)'],
+            Where: ['佈局主要線上渠道', '規劃線下接觸點', '思考內容行銷平台', '設計異業合作管道'],
+            KPI: ['設定品牌曝光指標', '設定顧客互動指標', '設定商業營運指標', '定義最終成功樣貌']
+        };
+        
+        const caseStudies = {
+            Why: { title: 'Dropbox 的推薦計畫', content: '目標不是模糊的「增加用戶」，而是「以最低成本，讓現有用戶推薦新用戶，達成病毒式增長」。清晰的目標，帶來了極具創意的解決方案，每成功推薦一位就送雙方額外空間。' },
+            How: { title: 'Nike - Just Do It', content: '這不只是一句廣告語，它是一個關於決心、行動、超越自我的故事。Nike不賣鞋，它賣的是「你可以成為更好運動員」的信念，成功地將品牌與一種普世價值綁定。' },
+            Who: { title: 'Airbnb 的早期用戶', content: '他們沒有一開始就瞄準所有人，而是鎖定「願意為了省錢而睡在陌生人家沙發上的年輕設計師」。極度精準的客群描繪，讓他們能用最少的資源打動第一批核心用戶。' },
+            What: { title: 'Netflix vs. Blockbuster', content: 'Netflix 洞察到「網路崛起」的市場機會與「人們討厭線下租片的逾期罰款」的痛點 (威脅)，而傳統巨頭 Blockbuster 卻因固守實體店面優勢而錯失轉型良機。' },
+            Where: { title: 'Dollar Shave Club 的病毒影片', content: '他們知道目標客群 (年輕男性) 都在 YouTube 上看有趣影片，於是沒有選擇昂貴的電視廣告，而是拍了一支低成本、高創意的病毒影片，精準地在目標客群的「池塘」裡引爆話題。' },
+            When: { title: 'Oreo 的超級盃「神反應」', content: '2013年超級盃決賽現場突然斷電，Oreo 的社群團隊在幾分鐘內就發布了一則推文「斷電了？沒問題，你依然可以泡一泡再吃」。完美的時機掌握，讓它成為社群行銷的經典。' },
+            Budget: { title: 'GoPro 的使用者生成內容 (UGC)', content: 'GoPro 沒有花大錢請明星拍廣告，而是鼓勵使用者分享他們用 GoPro 拍攝的極限運動影片。他們將最大的資源「投資」在建立社群上，讓顧客成為他們最棒的行銷團隊。' },
+            KPI: { title: 'HubSpot 的內容行銷', content: '他們的 KPI 不只是「網站流量」，而是更深層的「帶來多少潛在客戶 (Leads)」、「其中有多少轉化為付費用戶」，以及「每個用戶的終身價值 (LTV)」。這讓他們的行銷投入能被精準地衡量。' }
+        };
+
+        // Expose functions to global scope for onclick attributes
+        window.startPlanning = function() {
+            const brandNameInput = document.getElementById('brand-name-input');
+            const projectThemeInput = document.getElementById('project-theme-input');
+            const brandName = brandNameInput.value.trim();
+            const projectTheme = projectThemeInput.value.trim();
+
+            let isValid = true;
+            if (!brandName) {
+                brandNameInput.style.borderColor = 'rgb(248 113 113)';
+                isValid = false;
+            } else {
+                 brandNameInput.style.borderColor = '';
+            }
+
+            if (!projectTheme) {
+                projectThemeInput.style.borderColor = 'rgb(248 113 113)';
+                isValid = false;
+            } else {
+                projectThemeInput.style.borderColor = '';
+            }
+
+            if (!isValid) {
+                setTimeout(() => {
+                    brandNameInput.style.borderColor = '';
+                    projectThemeInput.style.borderColor = '';
+                }, 2000);
+                return;
+            }
+
+            appState.answers.brandName = brandName;
+            appState.answers.projectTheme = projectTheme;
+
+            updateQuestionUI();
+            navigateTo('input-screen');
+        }
+
+        window.navigateTo = function(screenId) {
+            screens.forEach(screen => screen.classList.remove('active'));
+            const targetScreen = document.getElementById(screenId);
+            if (targetScreen) {
+                targetScreen.classList.add('active');
+            }
+            if (screenId === 'export-screen') {
+                switchPreview('canvas');
+                 document.getElementById('ai-expand-section').style.display = 'block';
+                 document.getElementById('full-plan-downloads').style.display = 'none';
+                 document.getElementById('preview-toggles').style.display = 'none';
+            }
+        }
+
+        window.selectMode = function(modeId) {
+            modeCards.forEach(card => card.classList.remove('selected'));
+            const selectedCard = document.getElementById(modeId);
+            if (selectedCard) {
+                selectedCard.classList.add('selected');
+                appState.selectedMode = modeId;
+                updateModeSpecificUI(); 
+            }
+        }
+        
+        function appendSuggestion(text) {
+            if (mainInput.value.trim() === '') {
+                mainInput.value = text;
+            } else {
+                mainInput.value += `\n${text}`;
+            }
+            mainInput.focus();
+        }
+
+        function updateModeSpecificUI() {
+            consultantTip.style.display = 'none';
+            suggestionsSection.style.display = 'none';
+            learningCaseStudy.style.display = 'none';
+            questionRationale.style.display = 'none';
+
+            if (appState.selectedMode === 'quick-mode') {
+                suggestionsSection.style.display = 'block';
+            } else if (appState.selectedMode === 'consultant-mode') {
+                questionRationale.style.display = 'block';
+                consultantTip.style.display = 'flex';
+            } else if (appState.selectedMode === 'learning-mode') {
+                questionRationale.style.display = 'block';
+                consultantTip.style.display = 'flex';
+                learningCaseStudy.style.display = 'flex';
+            }
+        }
+        
+        function generateAiDraft() {
+            const currentQuestion = questions[appState.currentStep];
+            appState.answers[currentQuestion.key] = mainInput.value;
+
+            loadingOverlay.style.display = 'flex';
+            loadingTextMajor.textContent = '小Tony顧問思考中...';
+            loadingTextMinor.textContent = '正在根據您的目標與主題，生成企劃草案';
+
+            setTimeout(() => {
+                const goal = appState.answers['Why'] || '[未填寫的商業目標]';
+                const theme = appState.answers['How'] || '[未填寫的行銷主題]';
+
+                appState.answers['Who'] = `基於「${goal}」的目標，並圍繞「${theme}」此一主題，我們建議的核心目標客群 (TA) 為：\n\n1. 主要客群：[請描述一群最可能對您的主題產生共鳴，且能幫助您達成商業目標的顧客]\n2. 次要客群：[請描述一群有潛力，但需要進一步培養的顧客]`;
+                appState.answers['What'] = `為了實現「${goal}」，並成功推廣「${theme}」主題，我們的戰場分析如下：\n\n- 優勢(S): [請填寫品牌與主題相關的最大內部優勢]\n- 劣勢(W): [請填寫內部可能面臨的挑戰]\n- 機會(O): [外部市場有什麼趨勢對我們有利？]\n- 威脅(T): [競爭對手或環境有什麼潛在風險？]`;
+                appState.answers['Where'] = `要將「${theme}」的故事有效傳達給目標客群，我們建議的接觸點佈局為：\n\n- 線上渠道: [例如：社群媒體 (IG/FB)、KOL合作、內容部落格、數位廣告...]\n- 線下渠道: [例如：實體活動、合作通路、公關媒體曝光...]`;
+                appState.answers['When'] = `整個專案的初步時程規劃如下，以確保「${goal}」能如期達成：\n\n- 第一階段 (籌備期): [日期] - [任務，例如：素材製作、KOL洽談...]\n- 第二階段 (執行期): [日期] - [任務，例如：廣告投放、社群活動上線...]\n- 第三階段 (優化期): [日期] - [任務，例如：數據監控、A/B測試...]`;
+                appState.answers['Budget'] = `為支持本次行銷活動，初步預算分配建議：\n\n- 廣告投放費用: 40%\n- 內容與KOL合作: 35%\n- 線下活動與公關: 15%\n- 備用金: 10%`;
+                appState.answers['KPI'] = `為了衡量「${goal}」的達成率，我們設定的關鍵績效指標 (KPI) 如下：\n\n- 品牌面: [例如：社群曝光數達到 OOO、品牌搜尋量提升 X%]\n- 互動面: [例如：貼文互動率達到 X%、活動參與人數 OOO]\n- 商業面: [例如：官網轉換率提升 X%、帶來 OOO 潛在名單]`;
+
+                loadingOverlay.style.display = 'none';
+                appState.currentStep++;
+                updateQuestionUI();
+            }, 2500);
+        }
+
+        function updateQuestionUI() {
+            if (appState.currentStep >= questions.length) return;
+            const q = questions[appState.currentStep];
+            progressText.textContent = `${appState.currentStep + 1} / ${questions.length}`;
+            const container = document.getElementById('question-container');
+            container.querySelector('p:first-child').textContent = `STEP ${appState.currentStep + 1}/${questions.length}`;
+            container.querySelector('h1').textContent = q.title;
+            container.querySelector('p:nth-child(3)').textContent = q.subtitle;
+            questionRationale.querySelector('p').textContent = q.rationale;
+            mainInput.value = appState.answers[q.key] || '';
+            consultantTipText.textContent = q.tip;
+            
+            const caseStudy = caseStudies[q.key];
+            if (caseStudy) {
+                caseStudyTitle.textContent = caseStudy.title;
+                caseStudyContent.textContent = caseStudy.content;
+            }
+
+            suggestionsContainer.innerHTML = '';
+            const currentSuggestions = suggestions[q.key] || [];
+            currentSuggestions.forEach(text => {
+                const button = document.createElement('button');
+                button.className = 'suggestion-btn text-left p-3 rounded-lg text-sm font-medium';
+                button.textContent = text;
+                button.onclick = () => appendSuggestion(text);
+                suggestionsContainer.appendChild(button);
+            });
+
+            updateModeSpecificUI();
+            
+            if (appState.currentStep === 1) { 
+                footerButton.textContent = '生成AI企劃草案';
+                footerButton.onclick = generateAiDraft;
+            } else if (appState.currentStep < questions.length - 1) {
+                footerButton.textContent = '下一步';
+                footerButton.onclick = nextStep;
+            } else { 
+                footerButton.textContent = '完成企劃，預覽報告';
+                footerButton.onclick = () => {
+                    const lastQ = questions[appState.currentStep];
+                    if(mainInput) appState.answers[lastQ.key] = mainInput.value;
+                    navigateTo('export-screen');
+                };
+            }
+
+            container.style.animation = 'fadeIn 0.5s';
+            setTimeout(() => container.style.animation = '', 500);
+        }
+
+        function nextStep() {
+            const q = questions[appState.currentStep];
+            if(mainInput) appState.answers[q.key] = mainInput.value;
+            appState.currentStep++;
+            updateQuestionUI();
+        }
+        
+        function getCanvasHtml() {
+            const data = appState.answers;
+            const answers = {
+                'Why': data['Why'] || '尚未定義', 'How': data['How'] || '尚未定義',
+                'Who': data['Who'] || '尚未定義', 'What': data['What'] || '尚未定義',
+                'Where': data['Where'] || '尚未定義', 'When': data['When'] || '尚未定義',
+                'Budget': data['Budget'] || '尚未定義', 'KPI': data['KPI'] || '尚未定義'
+            };
+            const titles = {
+                'Why': '🎯 商業目標', 'How': '💡 核心主題', 'Who': '👥 目標客群', 'What': '🗺️ 戰情分析',
+                'Where': '📢 接觸管道', 'When': '🗓️ 執行時程', 'Budget': '💰 預算規劃', 'KPI': '📈 預期效益'
+            };
+            const order = ['Why', 'How', 'Who', 'What', 'Where', 'When', 'Budget', 'KPI'];
+            const brandName = data.brandName || '[品牌名稱]';
+            const projectTheme = data.projectTheme || '[企劃主題]';
+
+            const cardsHtml = order.map(key => `
+                <div class="bg-gray-50 p-4 rounded-lg shadow-sm border border-gray-200 flex flex-col">
+                    <h3 class="font-bold text-gray-800 text-base mb-2">${titles[key]}</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed" style="white-space: pre-wrap;">${answers[key]}</p>
+                </div>`).join('');
+            
+            return `
+                <div class="text-center mb-6">
+                    <h1 class="text-3xl font-black text-gray-900">${brandName}</h1>
+                    <p class="text-gray-600 mt-1 text-lg font-semibold">${projectTheme}</p>
+                    <p class="text-gray-500 mt-2 text-sm">一頁式行銷企劃畫布 (Brand OnePage Canvas)</p>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">${cardsHtml}</div>
+                `;
+        }
+        
+        function getFullPlanHtml() {
+             const text = fullPlanTextContent;
+             if (!text) return '';
+             const formattedText = text.trim().replace(footerText.trim(), '')
+                .replace(/^# (.*$)/gm, '<h1 class="text-2xl font-black text-gray-800 mt-8 mb-4 pb-2 border-b">$1</h1>')
+                .replace(/^## (.*$)/gm, '<h2 class="text-xl font-bold text-gray-800 mt-6 mb-3">$1</h2>')
+                .replace(/^### (.*$)/gm, '<h3 class="text-lg font-semibold text-gray-700 mt-4 mb-2">$1</h3>')
+                .replace(/^> (.*$)/gm, '<blockquote class="border-l-4 border-gray-300 pl-4 italic text-gray-600 my-4">$1</blockquote>')
+                .replace(/^\* (.*$)/gm, '<li class="ml-6 list-disc">$1</li>')
+                .replace(/\n/g, '<br />')
+                .replace(/(<br \/>\s*)+<br \/>---<br \/>/g, '<hr class="my-6">')
+                .replace(/(<li class="ml-6 list-disc">.*<\/li>)<br \/>/g, '$1')
+                .replace(/<br \/>(<li class="ml-6 list-disc">)/g, '$1');
+            
+            const brandName = appState.answers.brandName || '[品牌名稱]';
+            const projectTheme = appState.answers.projectTheme || '[企劃主題]';
+
+            return `
+                <div class="text-center mb-8">
+                    <h1 class="text-3xl font-black text-gray-900">${brandName}</h1>
+                    <p class="text-gray-600 mt-1 text-lg font-semibold">${projectTheme}</p>
+                    <p class="text-gray-500 mt-2 text-sm">完整行銷企劃書 (AI 智慧擴寫版)</p>
+                </div>
+                <div class="text-left text-sm leading-relaxed">${formattedText}</div>
+                `;
+        }
+
+        window.switchPreview = function(mode) {
+             const toggleCanvas = document.getElementById('toggle-canvas');
+             const toggleFullPlan = document.getElementById('toggle-full-plan');
+             
+             loadingOverlay.style.display = 'flex';
+             loadingTextMajor.textContent = '處理中...';
+             loadingTextMinor.textContent = `正在準備預覽`;
+             
+             setTimeout(() => {
+                if (mode === 'canvas') {
+                    reportPreview.innerHTML = getCanvasHtml();
+                    toggleCanvas.classList.add('active');
+                    toggleFullPlan.classList.remove('active');
+                } else {
+                    if (!fullPlanTextContent) {
+                        loadingOverlay.style.display = 'none';
+                        return; 
+                    }
+                    reportPreview.innerHTML = getFullPlanHtml();
+                    toggleCanvas.classList.remove('active');
+                    toggleFullPlan.classList.add('active');
+                }
+                loadingOverlay.style.display = 'none';
+             }, 50);
+        }
+        
+        window.generateFullPlan = function() {
+            loadingOverlay.style.display = 'flex';
+            loadingTextMajor.textContent = 'AI 智慧擴寫中...';
+            loadingTextMinor.textContent = '正在將您的策略核心，發展為一份完整的專業企劃書';
+
+            setTimeout(() => {
+                const { Why, How, Who, What, Where, When, Budget, KPI, brandName, projectTheme } = appState.answers;
+                const planText = `
+# ${brandName || '[品牌名稱]'} - 完整行銷企劃書
+
+## 專案主題：${projectTheme || (How || '').split('\n')[0] || '未命名專案'}
+
+---
+
+### **前言：執行摘要 (Executive Summary)**
+本企劃書旨在闡述一項以「**${(How || '').split('\n')[0] || '[核心主題]'}**」為核心的整合性行銷專案。我們的最終商業目標是「**${Why || '[商業目標]'}**」。為此，我們將鎖定「**${(Who || '').split('\n')[0] || '[目標客群]'}**」進行深度溝通。本案將透過對市場環境的全面分析，制定精準的跨渠道溝通策略與執行時程，並在有限的預算內追求最大化的行銷效益。所有執行細節與資源投放，都將圍繞此核心目標展開，並透過明確的 KPI 進行成效評估與持續優化。
+
+---
+
+### **第一章：專案背景與目標 (Why)**
+#### **1.1 背景說明**
+[請在此處補充市場現況、品牌面臨的挑戰或機會，說明為何發起此次行銷活動。]
+#### **1.2 核心商業目標**
+本次行銷活動最核心、最優先的商業目標是：
+> ${Why || '尚未定義'}
+這個目標的確立，是基於我們對當前市場階段的判斷。我們相信，透過達成此目標，能為品牌帶來最直接且長遠的商業價值。
+
+---
+
+### **第二章：核心創意與溝通策略 (How)**
+#### **2.1 行銷主軸 (Big Idea)**
+我們將貫穿所有溝通渠道的核心故事與創意主軸是：
+> ${How || '尚未定義'}
+這個主題不僅是一個口號，它代表了我們希望在消費者心中建立的品牌形象與情感連結。所有的視覺設計、文案內容、活動體驗，都將圍繞此核心概念進行延伸。
+#### **2.2 溝通訊息 (Key Message)**
+為支撐此主題，我們將傳遞以下幾個關鍵訊息：
+* **主要訊息：** [請提煉一個最想讓消費者記住的核心賣點]
+* **次要訊息：** [請補充 2-3 個支持主要訊息的輔助賣點或情感價值]
+
+---
+
+### **第三章：目標客群分析 (Who)**
+我們所要溝通的目標對象描繪如下：
+> ${Who || '尚未定義'}
+#### **3.1 客群洞察 (Consumer Insight)**
+深入探究此客群，我們發現了以下關鍵洞察：
+* **痛點：** 他們在生活中最困擾的問題是什麼？
+* **渴望：** 他們內心深處最嚮往的理想狀態是什麼？
+* **媒體習慣：** 他們主要透過哪些渠道獲取資訊與娛樂？
+我們的溝通策略將立基於這些洞察，確保我們的訊息能真正打動他們。
+
+---
+
+### **第四章：市場與競品分析 (What)**
+#### **4.1 內外部環境分析 (SWOT)**
+我們對當前戰場的綜合評估如下：
+> ${What || '尚未定義'}
+#### **4.2 策略蘊含**
+基於以上分析，我們的策略方向將是：
+* **發揮優勢，把握機會 (SO策略):** [如何運用自身優勢去抓住市場機會？]
+* **克服劣勢，應對威脅 (WT策略):** [如何防範風險，並改善內部弱點？]
+
+---
+
+### **第五章：執行計畫與渠道策略 (Where & When)**
+#### **5.1 接觸點渠道 (Where)**
+為了最大化觸及目標客群，我們規劃的渠道矩陣如下：
+> ${Where || '尚未定義'}
+#### **5.2 執行時程規劃 (When)**
+詳細的專案時間軸如下：
+> ${When || '尚未定義'}
+
+---
+
+### **第六章：預算與資源分配 (Budget)**
+專案總預算與分配規劃如下：
+> ${Budget || '尚未定義'}
+我們相信這樣的資源分配，能將每一分錢都花在刀口上，集中火力在最關鍵的溝通渠道與內容創作上，以達成最高的投資回報率 (ROI)。
+
+---
+
+### **第七章：成效評估與 KPI (KPI)**
+#### **7.1 關鍵績效指標**
+我們定義此次專案成功的衡量標準如下：
+> ${KPI || '尚未定義'}
+#### **7.2 追蹤與優化**
+我們將定期（例如：每週）召開專案會議，檢視各項 KPI 的達成狀況。若發現執行成效不如預期，將立即啟動應變計畫，調整溝通素材、渠道投放策略或活動內容，確保專案始終航行在正確的航道上，最終達成我們的商業目標。
+`;
+                fullPlanTextContent = planText;
+                switchPreview('full-plan');
+                document.getElementById('ai-expand-section').style.display = 'none';
+                document.getElementById('full-plan-downloads').style.display = 'block';
+                document.getElementById('preview-toggles').style.display = 'flex';
+                loadingOverlay.style.display = 'none';
+            }, 3000);
+        }
+
+        window.downloadTXT = function() {
+            if (!fullPlanTextContent) return;
+            const blob = new Blob([fullPlanTextContent + footerText], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `brand-onepage-full-plan.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        window.downloadPDF = function(type) {
+            loadingOverlay.style.display = 'flex';
+            loadingTextMajor.textContent = '正在生成 PDF...';
+            loadingTextMinor.textContent = ``;
+
+            let tempDiv = document.createElement('div');
+            tempDiv.className = 'pdf-render-target';
+            tempDiv.style.padding = '20mm';
+            document.body.appendChild(tempDiv);
+            
+            let htmlContent;
+
+            if (type === 'canvas') {
+                htmlContent = getCanvasHtml();
+            } else {
+                if (!fullPlanTextContent) { 
+                    document.body.removeChild(tempDiv); 
+                    loadingOverlay.style.display = 'none';
+                    return; 
+                }
+                htmlContent = getFullPlanHtml();
+            }
+            
+            tempDiv.innerHTML = htmlContent;
+            
+            setTimeout(() => {
+                html2canvas(tempDiv, { scale: 3, useCORS: true, windowWidth: tempDiv.scrollWidth, windowHeight: tempDiv.scrollHeight })
+                .then(canvas => {
+                    const imgData = canvas.toDataURL('image/png', 1.0);
+                    const { jsPDF } = window.jspdf;
+                    const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+                    const pdfWidth = pdf.internal.pageSize.getWidth();
+                    const pdfHeight = pdf.internal.pageSize.getHeight();
+                    
+                    const canvasWidth = canvas.width;
+                    const canvasHeight = canvas.height;
+                    const ratio = canvasWidth / pdfWidth;
+                    const imgHeight = canvasHeight / ratio;
+                    
+                    let heightLeft = imgHeight;
+                    let position = 0;
+
+                    pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
+                    heightLeft -= pdfHeight;
+
+                    while (heightLeft > 0) {
+                      position -= pdfHeight;
+                      pdf.addPage();
+                      pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeight);
+                      heightLeft -= pdfHeight;
+                    }
+                    
+                    pdf.save(`brand-onepage-${type}.pdf`);
+                }).catch(err => {
+                    console.error("PDF generation failed:", err);
+                }).finally(() => {
+                    loadingOverlay.style.display = 'none';
+                    document.body.removeChild(tempDiv);
+                });
+            }, 200);
+        }
+        
+        selectMode('consultant-mode');
+        switchPreview('canvas');
+    });
+    </script>
+</body>
+</html>
+
